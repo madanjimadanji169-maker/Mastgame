@@ -1,0 +1,411 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>mastgame.com - create by Nikhil Pareek</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* Mobile-first tactile reset & smooth rendering */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #060811;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hub-surface {
+      background:
+        radial-gradient(circle at 10% 8%, rgba(236, 72, 153, 0.16), transparent 36%),
+        radial-gradient(circle at 90% 15%, rgba(34, 211, 238, 0.15), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.14), transparent 42%),
+        #060811;
+    }
+
+    .brand-text {
+      background: linear-gradient(90deg, #ff2e93, #ffb703, #00f5d4, #8b5cf6);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: brandShift 5s ease infinite;
+    }
+
+    @keyframes brandShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    .float-bob {
+      animation: floatBob 2.4s ease-in-out infinite;
+    }
+
+    .game-card {
+      background: linear-gradient(160deg, rgba(23, 29, 50, 0.92), rgba(11, 15, 29, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.7), 0 0 18px rgba(34, 211, 238, 0.16);
+    }
+
+    .game-card:active {
+      transform: scale(0.975);
+    }
+
+    canvas.arena-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      background: #080d1a;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="hub-surface flex flex-col min-h-screen">
+
+  <!-- ==================== SPLASH SCREEN ==================== -->
+  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 bg-[#05070f] transition-opacity duration-500">
+    <div class="w-full max-w-md flex flex-col items-center text-center">
+      <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-pink-500 via-amber-400 to-cyan-400 p-[2px] shadow-2xl shadow-pink-500/25 mb-5 float-bob">
+        <div class="w-full h-full rounded-3xl bg-[#090d1b] flex items-center justify-center text-4xl">
+          🕹️
+        </div>
+      </div>
+
+      <h1 class="text-xl sm:text-3xl font-black tracking-tight brand-text mb-2 leading-snug">
+        mastgame.com - create by Nikhil Pareek
+      </h1>
+      <p class="text-slate-400 text-xs sm:text-sm font-medium mb-7">
+        20 धमाकेदार मोबाइल गेम • Action, Puzzle & Study Hub
+      </p>
+
+      <div class="w-full max-w-xs">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-2">
+          <span id="splashStatus">इंजन शुरू हो रहा है...</span>
+          <span id="splashPct" class="text-cyan-300">0%</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-800/90 border border-white/10 p-0.5 overflow-hidden">
+          <div id="splashBar" class="h-full w-0 rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-cyan-400 transition-all duration-150"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#060811]/88 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-amber-400 to-cyan-400 flex items-center justify-center text-lg font-black text-slate-950 shrink-0 shadow">
+          MG
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-xl font-black tracking-tight brand-text truncate">
+            mastgame.com - create by Nikhil Pareek
+          </h1>
+          <p class="text-[11px] text-slate-400 truncate">
+            ऑफ़लाइन रेडी • हाई-स्कोर और स्ट्रीक सेव
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-300">
+          <span>🏆 कुल बेस्ट:</span>
+          <span id="totalBestHeader" class="text-amber-300 font-extrabold">0</span>
+        </div>
+
+        <button id="soundToggleBtn" type="button" aria-label="आवाज़ चालू या बंद करें" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/10 text-xs sm:text-sm font-bold text-white cursor-pointer">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText" class="hidden sm:inline">आवाज़ चालू</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-5 pb-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <button data-cat="all" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-gradient-to-r from-pink-500 to-amber-400 text-slate-950 shrink-0 cursor-pointer">
+          सभी (20)
+        </button>
+        <button data-cat="action" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 shrink-0 cursor-pointer">
+          ⚡ एक्शन / रिफ़्लेक्स (Action)
+        </button>
+        <button data-cat="puzzle" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 shrink-0 cursor-pointer">
+          🧠 पहेली / दिमाग़ (Puzzle)
+        </button>
+        <button data-cat="study" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 shrink-0 cursor-pointer">
+          📚 पढ़ाई / क्विज़ (Study)
+        </button>
+      </div>
+
+      <div class="relative w-full sm:w-60 shrink-0">
+        <input id="gameSearchInput" type="search" placeholder="गेम खोजें (Search game)..." class="w-full px-3.5 py-1.5 rounded-xl bg-white/5 focus:bg-white/10 border border-white/10 focus:border-cyan-400/60 outline-none text-xs text-white placeholder-slate-400" />
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 20-GAME GRID ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-5 py-5">
+    <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+    <div id="emptySearchState" class="hidden text-center py-14 text-slate-400 text-sm font-semibold">
+      कोई गेम नहीं मिला। फ़िल्टर या खोज शब्द बदलकर देखें।
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-white/10 bg-[#05070e]/95 py-4 px-4 mt-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div class="text-xs sm:text-sm font-extrabold text-amber-300 tracking-wide">
+        mastgame.com - create by Nikhil Pareek
+      </div>
+      <div class="text-xs text-slate-400">
+        20 Games • High Scores & Streaks Saved Locally
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FULLSCREEN GAME ARENA MODAL ==================== -->
+  <div id="arenaModal" class="fixed inset-0 z-40 hidden flex-col bg-[#050710]/98 backdrop-blur-xl">
+    <div class="flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-[#0b0f1f] border-b border-white/10 shrink-0">
+      <button id="backHubBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs sm:text-sm font-extrabold text-white cursor-pointer">
+        <span>←</span>
+        <span>वापस</span>
+      </button>
+
+      <div class="text-center min-w-0 px-2">
+        <div id="arenaTitle" class="text-xs sm:text-base font-black text-white truncate">गेम</div>
+        <div class="flex items-center justify-center gap-2.5 text-[11px] font-bold flex-wrap">
+          <span class="text-cyan-300">स्कोर: <span id="arenaScore">0</span></span>
+          <span class="text-emerald-300">स्ट्रीक: <span id="arenaStreak">0</span></span>
+          <span class="text-amber-300">बेस्ट: <span id="arenaBest">0</span></span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="arenaSoundBtn" type="button" aria-label="आवाज़" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm cursor-pointer">
+          🔊
+        </button>
+        <button id="restartGameBtn" type="button" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 active:scale-95 text-xs sm:text-sm font-extrabold text-slate-950 cursor-pointer">
+          <span>↻</span>
+          <span class="hidden sm:inline">दोबारा</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 w-full max-w-4xl mx-auto p-2 sm:p-4 flex flex-col overflow-hidden">
+      <div id="arenaMount" class="w-full h-full flex-1 rounded-2xl bg-[#080d1a] border border-white/10 overflow-hidden relative flex flex-col"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO SYNTHESIZED SOUND ENGINE (Zero External Audio Files)
+    // =========================================================================
+    const SoundEngine = (() => {
+      let ctx = null;
+      let muted = false;
+      try {
+        muted = localStorage.getItem('mastgame_pareek_muted') === '1';
+      } catch (e) {
+        muted = false;
+      }
+
+      function getCtx() {
+        if (muted) return null;
+        if (!ctx) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtor) ctx = new AudioCtor();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(startFreq, duration, type = 'sine', volume = 0.11, endFreq = null, delay = 0) {
+        const ac = getCtx();
+        if (!ac) return;
+        try {
+          const t0 = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(startFreq, t0);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(35, endFreq), t0 + duration);
+          }
+          gain.gain.setValueAtTime(volume, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + duration + 0.01);
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      function syncButtons() {
+        const icon = muted ? '🔇' : '🔊';
+        const label = muted ? 'म्यूट' : 'आवाज़ चालू';
+        const sIcon = document.getElementById('soundIcon');
+        const sText = document.getElementById('soundText');
+        const aSound = document.getElementById('arenaSoundBtn');
+        if (sIcon) sIcon.textContent = icon;
+        if (sText) sText.textContent = label;
+        if (aSound) aSound.textContent = icon;
+      }
+
+      function toggle() {
+        muted = !muted;
+        try {
+          localStorage.setItem('mastgame_pareek_muted', muted ? '1' : '0');
+        } catch (e) {}
+        syncButtons();
+        if (!muted) playTone(560, 0.07, 'triangle', 0.09, 760);
+      }
+
+      return {
+        toggle,
+        syncButtons,
+        click: () => playTone(520, 0.055, 'sine', 0.08, 690),
+        shoot: () => playTone(880, 0.065, 'square', 0.055, 240),
+        jump: () => playTone(280, 0.11, 'triangle', 0.09, 620),
+        dash: () => playTone(980, 0.08, 'sawtooth', 0.07, 220),
+        chime: () => playTone(660, 0.12, 'triangle', 0.11, 990),
+        buzz: () => playTone(190, 0.22, 'sawtooth', 0.1, 80),
+        win: () => {
+          playTone(523.25, 0.12, 'triangle', 0.12, null, 0);
+          playTone(659.25, 0.12, 'triangle', 0.12, null, 0.11);
+          playTone(783.99, 0.12, 'triangle', 0.12, null, 0.22);
+          playTone(1046.5, 0.26, 'triangle', 0.14, null, 0.33);
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. LOCALSTORAGE HIGH SCORE & BEST STREAK MANAGER
+    // =========================================================================
+    const ScoreStore = (() => {
+      const KEY = 'mastgame_pareek_scores_v1';
+      let cache = {};
+
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) cache = JSON.parse(raw) || {};
+      } catch (e) {
+        cache = {};
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(cache));
+        } catch (e) {}
+      }
+
+      function getEntry(gameId) {
+        return cache[gameId] || { best: 0, bestStreak: 0 };
+      }
+
+      function record(gameId, score, streak = 0) {
+        const prev = getEntry(gameId);
+        const nextBest = Math.max(prev.best || 0, Math.floor(Number(score) || 0));
+        const nextStreak = Math.max(prev.bestStreak || 0, Math.floor(Number(streak) || 0));
+        cache[gameId] = { best: nextBest, bestStreak: nextStreak };
+        persist();
+        return cache[gameId];
+      }
+
+      function getTotalBest() {
+        return Object.values(cache).reduce((acc, item) => acc + (item.best || 0), 0);
+      }
+
+      return { getEntry, record, getTotalBest };
+    })();
+
+    // =========================================================================
+    // 3. 20 PLAYABLE GAMES METADATA (HINDI + HELPFUL ENGLISH TERMS)
+    // =========================================================================
+    const GAMES = [
+      { id: 1, num: '01', icon: '🚀', title: 'स्पेस शूटर', en: 'Space Shooter', cat: 'action', desc: 'स्पेसशिप चलाएँ (Move), लेज़र से उल्कापिंड व एलियन उड़ाएँ।' },
+      { id: 2, num: '02', icon: '⚽', title: 'बाउंस बॉल', en: 'Bounce Ball', cat: 'action', desc: 'पैडल से गेंद उछालें (Bounce) और रंगीन ब्लॉक्स तोड़ें।' },
+      { id: 3, num: '03', icon: '🎯', title: 'सटीक निशाना', en: 'Precision Target', cat: 'action', desc: 'चलते लक्ष्य पर टैप करें, बम (Bomb) से बचें और कॉम्बो बनाएँ।' },
+      { id: 4, num: '04', icon: '🚗', title: 'कार रेसिंग', en: 'Car Racing', cat: 'action', desc: '3-लेन (3-Lane) सड़क पर गाड़ियों से बचें और सिक्के (Coins) बटोरें।' },
+      { id: 5, num: '05', icon: '🔦', title: 'अंधेरी टॉर्च', en: 'Dark Torch', cat: 'puzzle', desc: 'टॉर्च की रोशनी घुमाकर समय से पहले चमकते सितारे खोजें।' },
+      { id: 6, num: '06', icon: '🎨', title: 'कलर चैलेंज', en: 'Color Challenge', cat: 'action', desc: 'शब्द नहीं, अक्षरों के असली रंग (Ink Color) पर तेज़ टैप करें!' },
+      { id: 7, num: '07', icon: '❌⭕', title: 'OX गेम', en: 'OX Game (Tic-Tac-Toe)', cat: 'puzzle', desc: 'स्मार्ट AI के ख़िलाफ़ OX खेलें और स्कोर काउंटर बढ़ाएँ।' },
+      { id: 8, num: '08', icon: '🍎', title: 'फ़्रूट डार्ट (वॉल पिन)', en: 'Fruit Dart', cat: 'action', desc: 'घूमते फ़्रूट व्हील में डार्ट फेंकें, पुराने डार्ट से न टकराएँ।' },
+      { id: 9, num: '09', icon: '🔥', title: 'मीम रोस्ट बैटल', en: 'Meme Roast Battle', cat: 'puzzle', desc: 'सबसे मज़ेदार व तीखा जवाब (Comeback) चुनकर Hype मीटर जीतें!' },
+      { id: 10, num: '10', icon: '🏹', title: 'आर्चरी मास्टर', en: 'Archery Master', cat: 'action', desc: 'सही समय पर टैप-रिलीज़ करके चलते टारगेट रिंग्स पर तीर मारें।' },
+      { id: 11, num: '11', icon: '🔍', title: 'माइंड मैज़: 50 पहेली और ज़ूम हंट', en: 'Mind Maze: 50 Puzzles & Zoom', cat: 'puzzle', desc: '50 पहेलियाँ (Riddles/Logic) और ज़ूम (Zoom) करके सुराग खोजें!' },
+      { id: 12, num: '12', icon: '📦', title: 'सामान-खोज (अतरंगी आइटम हंट)', en: 'Item Search', cat: 'puzzle', desc: 'समय रहते माँगे गए अतरंगी आइटम / इमोजी ढूँढ निकालें।' },
+      { id: 13, num: '13', icon: '⚔️', title: 'ब्लेड डैश', en: 'Blade Dash', cat: 'action', desc: 'उड़ते टारगेट काटें (Slice) और काँटेदार ख़तरों से बचें।' },
+      { id: 14, num: '14', icon: '🔥', title: 'फ़ायरबॉल डॉज अरीना', en: 'Fireball Dodge Arena', cat: 'action', desc: 'चारों ओर से आती आग के गोलों से बचें और शील्ड/स्टार उठाएँ।' },
+      { id: 15, num: '15', icon: '🛡️', title: 'शील्ड क्रश बैटल', en: 'Shield Crush Battle', cat: 'action', desc: 'एनर्जी शील्ड घुमाकर दुश्मन के गोले रोकें और क्रश करें।' },
+      { id: 16, num: '16', icon: '⚡', title: 'ग्रैविटी स्विच', en: 'Gravity Switch', cat: 'action', desc: 'टैप करके ग्रैविटी (Gravity) पलटें, काँटों से बचें व रत्न लें।' },
+      { id: 17, num: '17', icon: '🧮', title: 'असली या नकली? गणित रियल vs फ़ेक', en: 'Real or Fake Math', cat: 'study', desc: 'गणित का समीकरण असली (REAL) है या नकली (FAKE), तुरंत चुनें!' },
+      { id: 18, num: '18', icon: '📖', title: 'हिंदी विलोम शब्द', en: 'Hindi Antonyms', cat: 'study', desc: 'हिंदी शब्दों के सही विलोम (Opposite) चुनें और स्ट्रीक बनाएँ।' },
+      { id: 19, num: '19', icon: '🌱', title: 'पौधे के भाग चिपकाओ - विज्ञान लेबल चैलेंज', en: 'Plant Labeling Science', cat: 'study', desc: 'जड़, तना, पत्ती, फूल, फल के लेबल चुनकर पौधे पर सही चिपकाएँ!' },
+      { id: 20, num: '20', icon: '🔤', title: 'अंग्रेज़ी शब्द व विलोम चैलेंज', en: 'English Word & Opposite', cat: 'study', desc: 'English शब्दों के सही Opposite / Meaning चुनकर स्कोर बढ़ाएँ।' }
+    ];
+
+    // =========================================================================
+    // 4. SHARED CANVAS HELPER (Responsive Resize + 60fps Loop + Safe Cleanup)
+    // =========================================================================
+    function mountCanvasGame(container, { topHtml = '', bottomHtml = '', onReady }) {
+      container.innerHTML = `
+        <div class="w-full h-full flex flex-col justify-between">
+          ${topHtml ? `<div class="px-3 py-2 bg-white/[0.04] border-b border-white/10 flex items-center justify-between gap-2 text-xs font-bold shrink-0">${topHtml}</div>` : ''}
+          <div class="relative flex-1 w-full overflow-hidden">
+            <canvas class="arena-canvas"></canvas>
+          </div>
+          ${bottomHtml ? `<div class="p-2.5 bg-white/[0.04] border-t border-white/10 shrink-0">${bottomHtml}</div>` : ''}
+        </div>
+      `;
+
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 320;
+      let height = 360;
+      let rafId = null;
+      let lastTime = performance.now();
+      let stepFn = null;
+      let extraCleanup = null;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = Math.max(240, Math.floor(rect.width));
+        height = Math.max(220, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.w
